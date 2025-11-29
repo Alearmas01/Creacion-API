@@ -1,0 +1,8 @@
+PASOS PARA LA EJECUCIÓN DEL PROGRAMA:
+
+A. Ejecutar el script SQL Prg4_Parc1_Armas30990.sql para generar la base de datos
+B. Ejecutar SolutionPrg4-Armas30990 que esta dentro de la carpeta SolutionPrg4-Armas30990
+C. Agregar la carpeta WebSite a Visual Studio Code y ejecutar el archivo Deposito el programa debería mostrar los depósitos que en este caso son
+	Herramientas
+	Perfumeria
+	Almacen

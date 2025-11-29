@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestión de Depositos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <div class="container mt-5">
+    <h2 class="mb-4">Gestión de Depositos</h2>
+
+    <!-- Formulario -->
+    <form id="formRegistro" class="row g-3 mb-4">
+      <div class="col-md-12">
+        <label for="nombre" class="form-label">Nombre</label>
+        <input type="text" class="form-control" id="nombre" name="nombre" required>
+      </div>    
+      <div class="col-12 text-end">
+        <button type="button" class="btn btn-primary" id="btnGuardar">Guardar</button>
+      </div>
+    </form>
+
+    <!-- Tabla de resultados -->
+    <h3>Lista de Depositos</h3>
+    <table class="table table-striped table-hover" id="tablaUsuarios">
+      <thead class="table-dark">
+        <tr>
+          <th>Id</th>
+          <th>Nombre</th>        
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tablaCuerpo">
+        <!-- JS llenará esta tabla -->
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Script para conexión con API -->
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+   
+    const btnGuardar = document.getElementById('btnGuardar');
+    const tablaCuerpo = document.getElementById('tablaCuerpo');
+
+    // Cargar usuarios al iniciar
+    listarDepositos();
+   
+   
+    btnGuardar.addEventListener('click', function () {
+
+    debugger;   
+
+      const nombre = document.getElementById('nombre').value.trim();
+    
+      if (!nombre ) {
+        alert('Por favor completá todos los campos.');
+        return;
+      }
+
+      const datos = { nombre };
+
+      fetch('http://localhost:52603/api/Deposito', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(datos)
+      })
+      .then(response => {
+        if (!response.ok) throw new Error('Error en la solicitud');
+        return response.json();
+      })
+      .then(data => {
+        document.getElementById('formRegistro').reset();
+        listarDepositos(); // Refrescar la tabla
+      })
+      .catch(error => {
+        console.error('Error al guardar:', error);
+        alert('Hubo un error al guardar los datos.');
+        listarDepositos()
+      });
+    });
+
+
+
+
+    // 🔁 Función para listar depositos
+    
+    function listarDepositos() {
+  fetch('http://localhost:52603/api/Deposito')
+    .then(response => {
+      if (!response.ok) throw new Error('Error al obtener los datos');
+      return response.json();
+    })
+    .then(depositos => {
+      tablaCuerpo.innerHTML = "";
+
+      depositos.forEach(o => {
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+          <td>${o.Id}</td>
+          <td>${o.Nombre}</td>           
+          <td>
+            <button class="btn btn-sm btn-warning me-1">Editar</button>
+            <button class="btn btn-sm btn-danger btnEliminar" data-id="${o.Id}">Eliminar</button>
+          </td>`;
+        tablaCuerpo.appendChild(fila);
+      });
+
+      // 🔴 Agregar funcionalidad a los botones Eliminar
+      document.querySelectorAll('.btnEliminar').forEach(boton => {
+        boton.addEventListener('click', function () {
+          const id = this.getAttribute('data-id');
+
+          if (confirm('¿Seguro que querés eliminar este depósito?')) {
+            fetch('http://localhost:52603/api/Deposito', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id })
+            })
+            .then(response => {
+              if (!response.ok) throw new Error('Error al eliminar');
+              listarDepositos(); // refrescar lista
+            })
+            .catch(error => {
+              console.error('Error al eliminar:', error);
+              alert('No se pudo eliminar el depósito.');
+            });
+          }
+        });
+      });
+    })
+    .catch(error => console.error('Error al listar:', error));
+}
+
+
+
+
+    function listarDepositosOriginal() {
+      fetch('http://localhost:52603/api/Deposito')
+        .then(response => {
+          if (!response.ok) throw new Error('Error al obtener los datos');
+          return response.json();
+        })
+        .then(depositos => {
+       
+          console.log(depositos)  
+          
+          tablaCuerpo.innerHTML = "";
+
+          depositos.forEach( o => {
+      
+            const fila = document.createElement('tr');
+            fila.innerHTML = `
+              <td>${o.Id}</td>
+              <td>${o.Nombre}</td>           
+              <td>
+                <!-- Aquí podrías agregar botones Editar y Eliminar -->
+                <button class="btn btn-sm btn-warning me-1">Editar</button>
+                <button class="btn btn-sm btn-danger">Eliminar</button>
+              </td>`;
+            tablaCuerpo.appendChild(fila);
+            
+          });
+        })
+        
+    }
+  });
+</script>
+
+
+
+</body>
+</html>
